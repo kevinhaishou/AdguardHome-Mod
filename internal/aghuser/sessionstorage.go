@@ -89,8 +89,13 @@ type DefaultSessionStorage struct {
 
 // dbOpenTimeout is the maximum duration to wait for opening the bbolt database.
 //
-// TODO(a.garipov):  Consider making configurable.
-const dbOpenTimeout = 1 * time.Second
+// The previous value of one second was too short for Android, where the file
+// lock of a just-killed process is not always released immediately.  A restart
+// that lost the race exited with a fatal error, and the supervisor script
+// started a new instance straight away, so the whole DNS service stayed down in
+// a loop.  Waiting longer turns that failure into a slow start instead of a
+// crash.
+const dbOpenTimeout = 30 * time.Second
 
 // NewDefaultSessionStorage returns the new properly initialized
 // *DefaultSessionStorage.
